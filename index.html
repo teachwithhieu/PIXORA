@@ -29,7 +29,11 @@ button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid
 .tick{background:var(--yel);color:var(--k);font-weight:800;font-size:14px;padding:7px 16px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tick b{color:var(--red)}
 .top{display:flex;align-items:center;justify-content:center;gap:10px;padding:12px 16px 2px}
-.top svg{width:30px;height:30px}
+.top{position:relative}
+.top>svg{width:30px;height:30px}
+.snd{position:absolute;right:max(16px,calc(50% - 254px));top:calc(50% + 5px);transform:translateY(-50%);width:44px;height:44px;border-radius:50%;border:3px solid var(--k);background:#fff;color:var(--red);display:grid;place-items:center;padding:0;box-shadow:0 3px 0 var(--k)}
+.snd svg{width:22px;height:22px}
+.snd[aria-pressed=true]{color:#8a8a8a}
 .top h1{font-size:30px;color:#fff;text-shadow:0 3px 0 var(--red2)}
 .wrap{max-width:540px;margin:0 auto;padding:10px 16px 28px}
 .cab{background:var(--yel);border-radius:22px;padding:10px;box-shadow:0 6px 0 var(--red2),inset 0 -4px 0 var(--yel2);color:var(--k)}
@@ -38,12 +42,41 @@ button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid
 .sc b{font:28px/1 "Lilita One",sans-serif;font-variant-numeric:tabular-nums}
 .bar{height:14px;background:#fff;border-radius:9px;overflow:hidden;border:2px solid var(--k)}
 .bar i{display:block;height:100%;width:0;background:var(--red);transition:width .2s}
-.lives{display:flex;gap:2px}
-.lives svg{width:24px;height:24px}
-.lives .off{opacity:.22}
-.screen{position:relative;width:100%;aspect-ratio:4/5;max-height:calc(100svh - 270px);min-height:380px;border-radius:14px;overflow:hidden;border:3px solid var(--k);background:#5ec8f2;touch-action:none}
+.side{display:flex;gap:2px;align-items:center;text-align:right}
+.side svg{width:24px;height:24px}
+.side .off{opacity:.22}
+.clk{color:var(--red)}
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;list-style:none;margin:0 0 8px;padding:0}
+.steps li{display:flex;align-items:center;justify-content:center;min-height:32px;border-radius:99px;font-weight:800;font-size:13px;background:rgba(0,0,0,.08);color:#6b5200;white-space:nowrap}
+.steps li.now{background:#fff;color:var(--k);box-shadow:inset 0 0 0 2px var(--k)}
+.steps li.ok{background:var(--red);color:#fff}
+.board{position:absolute;z-index:0;top:46px;left:12px;right:12px;bottom:34px;display:grid;gap:8px}
+.mem{grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(4,minmax(0,1fr))}
+.mc{position:relative;border:0;padding:0;background:none;perspective:700px;border-radius:12px}
+.mc .in{position:absolute;inset:0;transition:transform .35s;transform-style:preserve-3d}
+.mc.up .in{transform:rotateY(180deg)}
+.mc .fa,.mc .ba{position:absolute;inset:0;border-radius:12px;border:3px solid var(--k);backface-visibility:hidden;-webkit-backface-visibility:hidden;display:grid;place-items:center;box-shadow:0 4px 0 rgba(0,0,0,.25)}
+.mc .ba{background:var(--red) repeating-linear-gradient(45deg,transparent 0 10px,rgba(255,255,255,.1) 10px 20px)}
+.mc .ba svg{width:42%;height:42%}
+.mc .fa{background:#fff;transform:rotateY(180deg)}
+.mc .fa svg{width:70%;height:70%}
+.mc.done .fa{background:#e8f8ee;border-color:#0b6b2f}
+.pop{grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr));gap:10px}
+.ph{position:relative;border:0;padding:0;background:none;overflow:hidden;border-radius:12px;touch-action:manipulation}
+.ph::before{content:"";position:absolute;left:10%;right:10%;bottom:7%;height:24%;border-radius:50%;background:#173528}
+.ph::after{content:"";position:absolute;left:4%;right:4%;bottom:0;height:15%;border-radius:50% 50% 8px 8px/100% 100% 8px 8px;background:#3a9d4a;border-top:4px solid #57c26a;z-index:2}
+.ph .it{position:absolute;left:20%;right:20%;bottom:12%;height:72%;transform:translateY(115%);transition:transform .12s ease-out;z-index:1}
+.ph.up .it{transform:none}
+.ph .it svg{width:100%;height:100%;display:block}
+.ph .fx{position:absolute;left:0;right:0;top:12%;text-align:center;font:26px/1 "Lilita One",sans-serif;color:#fff;text-shadow:0 2px 0 #9e0020;opacity:0;z-index:3;pointer-events:none}
+.ph .fx.bad{color:var(--k);text-shadow:0 2px 0 #fff}
+.ph .fx.go{animation:rise .7s ease-out}
+@keyframes rise{from{opacity:1;transform:none}to{opacity:0;transform:translateY(-28px)}}
+.jolt{animation:jolt .3s}
+@keyframes jolt{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.screen{position:relative;width:100%;aspect-ratio:4/5;max-height:calc(100svh - 310px);min-height:380px;border-radius:14px;overflow:hidden;border:3px solid var(--k);background:#5ec8f2;touch-action:none}
 .screen canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
-.ov{position:absolute;inset:0;display:grid;place-items:center;padding:14px;background:rgba(8,32,52,.38);overflow:auto}
+.ov{position:absolute;z-index:5;inset:0;display:grid;place-items:center;padding:14px;background:rgba(8,32,52,.38);overflow:auto}
 .ov.note{place-items:start center;background:rgba(8,32,52,.2)}
 .note .card{animation:drop .55s cubic-bezier(.2,1.4,.4,1)}
 @keyframes drop{from{transform:translateY(-130%)}}
@@ -134,45 +167,48 @@ form{text-align:left;display:grid;gap:14px;margin-top:10px}
 details{border:1px solid var(--ln);border-radius:12px;padding:12px 16px;margin-top:28px;background:var(--cd)}
 summary{font-weight:800;cursor:pointer;min-height:28px}
 details ul{padding-left:20px}
-@media(max-width:600px){.rk{grid-template-columns:1fr;gap:4px}.top h1{font-size:26px}.tiles{gap:8px}.tile{padding:8px;font-size:13px}}
+@media(max-width:600px){.rk{grid-template-columns:1fr;gap:4px}.top{justify-content:flex-start;padding-right:72px}.top h1{font-size:26px}.tiles{gap:8px}.tile{padding:8px;font-size:13px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body class="lure">
 <div class="tick" id="tick"><span id="tickT"><b>Linh</b> from Hà Nội just won an iPhone 17</span></div>
-<header class="top"><svg viewBox="0 0 24 24"><path d="M12 2l2.9 6.3 6.9.8-5.1 4.7 1.4 6.8L12 17.2 5.9 20.6l1.4-6.8L2.2 9.1l6.9-.8z" fill="#ffd23f" stroke="#9e0020" stroke-width="1.6" stroke-linejoin="round"/></svg><h1>Star Prize Arcade</h1></header>
+<header class="top"><svg viewBox="0 0 24 24"><path d="M12 2l2.9 6.3 6.9.8-5.1 4.7 1.4 6.8L12 17.2 5.9 20.6l1.4-6.8L2.2 9.1l6.9-.8z" fill="#ffd23f" stroke="#9e0020" stroke-width="1.6" stroke-linejoin="round"/></svg><h1>Star Prize Arcade</h1><button class="snd" id="snd" type="button" aria-pressed="false" aria-label="Mute sound"></button></header>
 
 <main>
 <div class="wrap" id="wrap">
 <section id="gameV" class="cab" aria-label="Game">
+  <ol class="steps" id="steps" aria-label="Progress"></ol>
   <div class="hud">
-    <div class="sc"><small>Score</small><b id="score">0</b></div>
-    <div class="goal"><div class="bar"><i id="bar"></i></div><small>Reach 300 to unlock the Lucky Wheel</small></div>
-    <div class="lives" id="lives" aria-label="Lives"></div>
+    <div class="sc"><small id="scL">Score</small><b id="score">0</b></div>
+    <div class="goal"><div class="bar"><i id="bar"></i></div><small id="goalT"></small></div>
+    <div class="side" id="side"></div>
   </div>
   <div class="screen" id="scr">
-    <canvas id="cv" aria-label="Catch the falling stars, coins and gifts. Avoid bombs."></canvas>
+    <canvas id="cv" aria-label="Game scene"></canvas>
+    <div class="board mem" id="mem" hidden></div>
+    <div class="board pop" id="pop" hidden></div>
     <div class="ov" id="startO"><div class="card">
-      <h2>Catch &amp; win!</h2>
-      <p>Catch stars, coins and gifts. Dodge the bombs. Score <b>300</b> to unlock the <b>Lucky Wheel</b>.</p>
+      <h2 id="stH"></h2>
+      <p id="stP"></p>
       <div class="prz" id="prz"></div>
       <button class="big" id="play">PLAY NOW</button>
-      <p class="hint">Drag on the screen, or use the ← → keys</p>
+      <p class="hint" id="stHint"></p>
     </div></div>
     <div class="ov" id="overO" hidden><div class="card">
-      <h2>Game over</h2>
+      <h2 id="ovH">Game over</h2>
       <p id="overT"></p>
       <button class="big" id="retry">TRY AGAIN</button>
     </div></div>
     <div class="ov note" id="note" hidden><div class="card">
       <svg class="gift" id="giftI" viewBox="0 0 64 64"></svg>
       <h2>Congratulations!</h2>
-      <p><b>You are our 1,000,000th player!</b> You unlocked the Lucky Wheel. Every spin can win an iPhone 17 or a MacBook Air M5.</p>
+      <p><b>All 3 rounds cleared, and you are our 1,000,000th player!</b> You unlocked the Lucky Wheel. Every spin can win an iPhone 17 or a MacBook Air M5.</p>
       <p class="timer">Offer expires in <b class="t1">02:59</b><span class="ext x1" hidden>Extended just for you!</span></p>
       <button class="big" id="goWheel">SPIN THE WHEEL</button>
     </div></div>
   </div>
-  <div class="pad"><button id="L" aria-label="Move left">◀</button><span>Drag, or use ← →</span><button id="R" aria-label="Move right">▶</button></div>
+  <div class="pad" id="pad"><button id="L" aria-label="Move left">◀</button><span>Drag, or use ← →</span><button id="R" aria-label="Move right">▶</button></div>
 </section>
 
 <section id="wheelV" class="cab panel" hidden aria-label="Lucky wheel">
@@ -209,7 +245,7 @@ details ul{padding-left:20px}
   </div>
   <div class="band"><h2 class="s">What a scammer could do with it</h2><div id="risk"></div></div>
   <div class="band">
-    <div class="fh"><h2 class="s">Twelve red flags. How many did you notice?</h2><p class="cnt" id="cnt"></p></div>
+    <div class="fh"><h2 class="s" id="flH">Red flags. How many did you notice?</h2><p class="cnt" id="cnt"></p></div>
     <div class="flags" id="flags"></div>
   </div>
   <div class="band">
@@ -222,10 +258,11 @@ details ul{padding-left:20px}
     </ol>
     <button class="big again" id="again">PLAY AGAIN</button>
     <details>
-      <summary>For teachers: running this as a 15-minute lesson</summary>
-      <p><b>Flow.</b> Students play for about 5 minutes with no warning, read this debrief and mark the flags they noticed (5 minutes), then discuss (5 minutes).</p>
+      <summary>For teachers: running this as a 20-minute lesson</summary>
+      <p><b>Flow.</b> Students play the three rounds and reach the claim form with no warning (about 8 to 10 minutes), read this debrief and mark the flags they noticed (5 minutes), then discuss (5 minutes).</p>
       <p><b>Privacy.</b> The page makes no network requests and uses no browser storage. Autofill is off and the fields have no names, so browsers do not remember them. On submit the page only checks which boxes had text, then clears them. Tell students afterwards that nothing was kept.</p>
-      <p><b>Built-in tricks.</b> Between pages the game shows a random 3 to 5 second "processing" screen. On the claim form the first 2 or 3 submissions are always rejected with a made-up error on a random field you filled in (a different field each time). The next submission is accepted whatever was typed.</p>
+      <p><b>Built-in tricks.</b> The prize is locked behind three different games (Star Catch, Prize Pairs, Gift Pop), so students invest time before they see the form. A failed round restarts only that round, never from the beginning. Between pages the game shows a random 3 to 5 second "processing" screen. On the claim form the first 2 or 3 submissions are always rejected with a made-up error on a random field you filled in (a different field each time). The next submission is accepted whatever was typed.</p>
+      <p><b>Sound.</b> Music starts when a student presses PLAY NOW, gets faster each round and turns into a ticking tension loop on the claim form. It stops the moment the scam is revealed. Mute with the speaker button (top right) or the M key; headphones help in a full classroom.</p>
       <p><b>Discussion questions</b></p>
       <ul>
         <li>Which red flag should have stopped you, and why didn't it?</li>
@@ -243,13 +280,21 @@ details ul{padding-left:20px}
 <script>
 {
 const $=id=>document.getElementById(id);
-const GOAL=300;
+const ROUNDS=[
+  {name:'Star Catch',goal:200,unit:'points',label:'Score',intro:'Catch stars, coins and gifts. Dodge the bombs. Score 200 points.',hint:'Drag on the screen, or use the ← → keys'},
+  {name:'Prize Pairs',goal:6,time:60,unit:'pairs',label:'Pairs',intro:'Flip the cards and find all 6 matching pairs in 60 seconds.',hint:'Tap two cards to flip them'},
+  {name:'Gift Pop',goal:15,time:30,unit:'gifts',label:'Gifts',intro:'Tap the gifts as they pop up. Skip the bombs (−2). Pop 15 gifts in 30 seconds.',hint:'Tap the gifts, not the bombs'}];
+const MEMK=['phone','laptop','coupon','gift','star','coin'];
+const NAME={phone:'iPhone',laptop:'MacBook',coupon:'Coupon',gift:'Gift',star:'Star',coin:'Coin'};
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const SVG={
   phone:'<rect x="17" y="3" width="30" height="58" rx="8" fill="#17171a"/><rect x="20" y="7" width="24" height="50" rx="5" fill="#5ec8f2"/><path d="M20 42 44 22v9L20 51z" fill="#c8eefc"/><rect x="27" y="9" width="10" height="3" rx="1.5" fill="#17171a"/>',
   laptop:'<rect x="10" y="12" width="44" height="30" rx="3" fill="#17171a"/><rect x="13" y="15" width="38" height="24" fill="#5ec8f2"/><path d="M13 33 35 15h8L13 39z" fill="#c8eefc"/><path d="M4 43h56l-4 7H8z" fill="#a3a8ae"/><rect x="26" y="43" width="12" height="2" fill="#6b7076"/>',
   coupon:'<path d="M6 18h52v9a5 5 0 0 0 0 10v9H6v-9a5 5 0 0 0 0-10z" fill="#ffd23f" stroke="#17171a" stroke-width="3"/><path d="M22 20v24" stroke="#17171a" stroke-width="2" stroke-dasharray="3 3"/><text x="40" y="38" font-family="Lilita One,sans-serif" font-size="15" text-anchor="middle" fill="#d90429">$50</text>',
   gift:'<rect x="8" y="26" width="48" height="32" rx="3" fill="#d90429"/><rect x="34" y="26" width="22" height="32" fill="#9e0020"/><rect x="4" y="18" width="56" height="12" rx="3" fill="#ff4d6d"/><rect x="28" y="18" width="8" height="40" fill="#ffd23f"/><path d="M32 18c-6-10-18-8-14 0zM32 18c6-10 18-8 14 0z" fill="#ffd23f" stroke="#e0a800" stroke-width="2"/>',
+  star:'<path d="M32 5l8 17 18.5 2-13.8 12.6 3.9 18.4L32 46 15.4 55l3.9-18.4L5.5 24 24 22z" fill="#ffd23f" stroke="#c98b00" stroke-width="3" stroke-linejoin="round"/><circle cx="27" cy="26" r="3.5" fill="#fff8d6"/>',
+  coin:'<circle cx="32" cy="32" r="26" fill="#f7b801" stroke="#a86f00" stroke-width="3"/><circle cx="32" cy="32" r="18" fill="#ffd23f"/><text x="32" y="42" font-family="Lilita One,sans-serif" font-size="28" text-anchor="middle" fill="#a86f00">$</text>',
+  bomb:'<circle cx="30" cy="40" r="20" fill="#202024"/><rect x="25" y="15" width="10" height="9" fill="#202024"/><circle cx="23" cy="33" r="6" fill="#55555f"/><path d="M30 15q5-9 14-8" stroke="#8a6d3b" stroke-width="3" fill="none"/><circle cx="46" cy="7" r="5.5" fill="#ff9f1c"/><circle cx="46" cy="7" r="2.5" fill="#ffd23f"/>',
   heart:'<svg viewBox="0 0 24 24"><path d="M12 21s-8-5.3-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 5.7-8 11-8 11z" fill="#d90429" stroke="#17171a" stroke-width="1.5"/></svg>'
 };
 const GL={
@@ -270,9 +315,11 @@ const RISKS=[
   [['phone','email'],'Your phone and email','Expect scam calls, texts and emails that use your real name, plus more "you won" links.']];
 const FLAGS=[
   ['Too good to be true','A free browser game giving away an iPhone 17 and a MacBook Air M5. Nobody hands out expensive prizes for catching stars.'],
+  ['Three rounds to "earn" it','Every round you cleared made it harder to walk away. Scammers make you invest time first, so quitting feels like throwing away what you earned.'],
   ['"Our 1,000,000th player"','Every single player sees exactly the same message.'],
   ['A rigged wheel','The first spin "just missed" the MacBook and the second won the iPhone. Both were programmed. Everyone wins, because the prize is the bait.'],
   ['Countdown timers','Pressure stops you thinking or asking an adult. If you waited, the timer simply restarted.'],
+  ['Hype music and sounds','Fast music, victory jingles and a ticking clock kept you excited and in a hurry. Notice how quiet it went when the trick was revealed. Excitement makes it harder to slow down and think.'],
   ['"Only 2 left!"','Fake scarcity. The number never changes.'],
   ['The winners ticker','Linh, Minh, An, Khoa and Vy do not exist. The list was made up to make winning look normal.'],
   ['"100% Verified" badge','Anyone can draw a green tick. A badge on the page proves nothing.'],
@@ -287,19 +334,127 @@ const WIN=['<b>Linh</b> from Hà Nội just won an iPhone 17','<b>Minh</b> from 
 const SEG=[['iPhone 17','#d90429','#fff'],['$10 coupon','#ffd23f','#17171a'],['MacBook Air M5','#d90429','#fff'],['Try again','#ffd23f','#17171a'],['iPhone 17','#d90429','#fff'],['$50 coupon','#ffd23f','#17171a'],['MacBook Air M5','#d90429','#fff'],['Try again','#ffd23f','#17171a']];
 const KINDS=[['star',.42,10,15],['coin',.24,20,14],['gift',.14,50,17],['bomb',.20,0,16]];
 const S={score:0,lives:3,items:[],pops:[],conf:[],bx:.5,dir:0,t:0,next:0,run:false,shake:0,cl:0};
-const R={spins:0,spinning:false,formStart:0,fails:0,target:2,lastBad:''};
+const R={spins:0,spinning:false,formStart:0,fails:0,target:2,lastBad:'',t0:0};
+let RD=0,DONE=0,G={run:false,got:0,left:0};
 let busy=false;
 /* fake processing screen: random 3-5 s wait with a spinner and rotating messages */
 function wait(msgs,cb){
   if(busy)return;busy=true;
   const d=3000+Math.random()*2000,bar=$('lbi'),t=$('ldrT');let i=0;
   t.textContent=msgs[0];bar.style.transition='none';bar.style.width='0';
-  $('ldr').hidden=false;void bar.offsetWidth;bar.style.transition=`width ${d}ms linear`;bar.style.width='100%';
+  muffle(1);$('ldr').hidden=false;void bar.offsetWidth;bar.style.transition=`width ${d}ms linear`;bar.style.width='100%';
   const h=msgs.length>1?setInterval(()=>{i=(i+1)%msgs.length;t.textContent=msgs[i]},Math.max(900,d/msgs.length)):0;
-  setTimeout(()=>{clearInterval(h);$('ldr').hidden=true;busy=false;cb()},d);
+  setTimeout(()=>{clearInterval(h);$('ldr').hidden=true;muffle(0);busy=false;cb()},d);
 }
 const seen=new Set();
 let W=400,H=500,rot=0,wi=0;
+
+
+/* sound: every note and effect is synthesised live with Web Audio; no audio files */
+const AU={ctx:null,on:true,track:null,want:null,step:0,next:0,hurry:1,seg:-1};
+try{AU.on=localStorage.getItem('spa-sound')!=='off'}catch(e){}
+const mf=n=>440*2**((n-69)/12);
+const TR={
+  r1:{bpm:126,lo:12,lw:'square',lv:.09,ld:1.8,ch:[[60,64,67],[57,60,64],[53,57,60],[55,59,62]],
+    lead:[[3,-1,2,-1,1,-1,2,3,-1,4,-1,3,2,-1,1,-1],[0,-1,1,2,-1,2,3,-1,4,-1,3,-1,2,1,2,-1]],
+    bass:[0,null,12,null,0,null,12,null,0,null,12,null,0,null,12,7],k:[0,4,8,12],s:[4,12],h:[2,6,10,14],pad:1,fill:1},
+  r2:{bpm:134,lo:12,lw:'triangle',lv:.17,ld:1,ch:[[57,60,64],[53,57,60],[60,64,67],[55,59,62]],
+    lead:[[0,1,2,3,2,1,0,1,0,1,2,4,3,2,1,2],[3,2,1,0,1,2,3,4,5,4,3,2,1,2,3,2]],
+    bass:[0,null,null,0,null,null,12,null,0,null,null,0,null,7,null,null],k:[0,6,8,11],s:[4,12],h:[0,2,4,6,8,10,12,14],pad:1,fill:1},
+  r3:{bpm:152,lo:12,lw:'sawtooth',lv:.06,ld:1.2,ch:[[52,55,59],[48,52,55],[50,54,57],[47,51,54]],
+    lead:[[3,-1,3,2,-1,3,-1,4,3,-1,2,-1,1,2,3,-1],[5,-1,4,3,-1,4,-1,3,2,-1,3,-1,4,-1,5,4]],
+    bass:[0,0,12,0,0,0,12,0,0,0,12,0,0,0,12,0],k:[0,4,8,12],s:[4,12],h:[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15],oh:[2,6,10,14],fill:1},
+  prize:{bpm:138,lo:12,lw:'square',lv:.08,ld:1.6,ch:[[55,59,62],[50,54,57],[52,55,59],[48,52,55]],
+    lead:[[3,-1,3,4,-1,5,-1,4,3,-1,2,-1,3,-1,-1,-1],[2,-1,2,3,-1,4,-1,3,2,-1,1,-1,0,-1,-1,-1]],
+    bass:[0,null,12,null,7,null,12,null,0,null,12,null,7,null,12,null],k:[0,4,8,12],s:[4,12],h:[2,6,10,14],pad:1,fill:1},
+  urge:{bpm:112,lo:24,lw:'square',lv:.05,ld:2,ch:[[50,53,57],[50,53,57],[46,50,53],[45,49,52]],
+    lead:[[-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,2,-1,1,-1],[-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,0,-1,1,-1]],
+    bass:[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],k:[0,8],tk:[0,4,8,12],pad:1}
+};
+function tone(t,f,d,w,v,dst,f2){
+  const c=AU.ctx,o=c.createOscillator(),g=c.createGain();
+  o.type=w;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);
+  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.006);g.gain.exponentialRampToValueAtTime(.0001,t+d);
+  o.connect(g);g.connect(dst||AU.sfx);o.start(t);o.stop(t+d+.03);
+}
+function noise(t,d,v,hp,dst){
+  const c=AU.ctx,s=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain();
+  s.buffer=AU.nb;f.type='highpass';f.frequency.value=hp;
+  g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);
+  s.connect(f);f.connect(g);g.connect(dst||AU.sfx);s.start(t,Math.random()*.5);s.stop(t+d+.03);
+}
+function kick(t){
+  const c=AU.ctx,o=c.createOscillator(),g=c.createGain();
+  o.frequency.setValueAtTime(150,t);o.frequency.exponentialRampToValueAtTime(45,t+.18);
+  g.gain.setValueAtTime(.6,t);g.gain.exponentialRampToValueAtTime(.001,t+.26);
+  o.connect(g);g.connect(AU.mus);o.start(t);o.stop(t+.28);
+}
+function step(tr,s,t,spb){
+  const bar=(s>>4)&3,i=s&15,ch=tr.ch[bar],M=AU.mus,roll=tr.fill&&bar===3&&i>=12;
+  if(tr.pad&&i===0)ch.forEach(n=>tone(t,mf(n),spb*15,'triangle',.035,M));
+  const b=tr.bass[i];if(b!==null)tone(t,mf(ch[0]-12+b),spb*.9,'square',.045,M);
+  const L=tr.lead[bar&1][i];if(L>=0)tone(t,mf([ch[0],ch[1],ch[2],ch[0]+12,ch[1]+12,ch[2]+12][L]+tr.lo),spb*tr.ld,tr.lw,tr.lv,M);
+  if(tr.k&&tr.k.includes(i))kick(t);
+  if(tr.s&&tr.s.includes(i)||roll){noise(t,.12,roll&&!tr.s.includes(i)?.13:.25,1500,M);tone(t,190,.07,'triangle',.15,M)}
+  if(tr.h&&tr.h.includes(i))noise(t,.03,i%4===2?.09:.05,7000,M);
+  if(tr.oh&&tr.oh.includes(i))noise(t,.12,.06,7000,M);
+  if(tr.tk&&tr.tk.includes(i))tone(t,i?1800:2400,.02,'square',.05,M);
+}
+const SF={
+  star:t=>tone(t,1047,.09,'square',.18,0,1568),
+  coin:t=>{tone(t,988,.06,'square',.18);tone(t+.06,1319,.22,'square',.18)},
+  gift:t=>[784,988,1175,1568].forEach((f,i)=>tone(t+i*.05,f,.14,'square',.15)),
+  bomb:t=>{noise(t,.4,.6,80);tone(t,140,.35,'sine',.8,0,40)},
+  flip:t=>tone(t,600,.05,'triangle',.35,0,900),
+  match:t=>{tone(t,1047,.12,'triangle',.4);tone(t+.09,1568,.3,'triangle',.4)},
+  miss:t=>{tone(t,311,.12,'square',.12);tone(t+.13,233,.22,'square',.12)},
+  pop:t=>tone(t,350,.1,'sine',.6,0,1400),
+  clear:t=>{[523,659,784,1047].forEach((f,i)=>tone(t+i*.09,f,i===3?.55:.14,'square',.16));tone(t+.27,1319,.6,'triangle',.25)},
+  fail:t=>[392,370,349,294].forEach((f,i)=>tone(t+i*.24,f,i===3?.7:.22,'sawtooth',.12,0,i===3?262:0)),
+  beep:t=>tone(t,1760,.07,'square',.12),
+  tick:t=>noise(t,.02,.5,3000),
+  near:t=>{tone(t,523,.22,'triangle',.35,0,494);tone(t+.24,415,.5,'triangle',.35,0,370)},
+  jack:t=>{[523,659,784,1047,1319,1568].forEach((f,i)=>tone(t+i*.07,f,.16,'square',.14));[523,659,784].forEach(f=>tone(t+.45,f*2,.9,'triangle',.2));noise(t+.45,.6,.15,6000)},
+  buzz:t=>{tone(t,98,.35,'sawtooth',.25);tone(t,104,.35,'sawtooth',.25)},
+  down:t=>tone(t,700,1.1,'sawtooth',.18,0,40),
+  good:t=>{tone(t,784,.12,'triangle',.3);tone(t+.1,1047,.35,'triangle',.3)}
+};
+function auBuild(c){
+  AU.ctx=c;
+  const comp=c.createDynamicsCompressor();comp.threshold.value=-14;comp.ratio.value=4;
+  AU.master=c.createGain();AU.master.gain.value=AU.on?1:0;comp.connect(AU.master);AU.master.connect(c.destination);
+  AU.lp=c.createBiquadFilter();AU.lp.type='lowpass';AU.lp.frequency.value=18000;AU.lp.connect(comp);
+  AU.mus=c.createGain();AU.mus.gain.value=.55;AU.mus.connect(AU.lp);
+  AU.sfx=c.createGain();AU.sfx.gain.value=.5;AU.sfx.connect(comp);
+  const nb=c.createBuffer(1,c.sampleRate,c.sampleRate),d=nb.getChannelData(0);
+  for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;AU.nb=nb;
+}
+function sched(){
+  const c=AU.ctx;if(!c||!AU.track||c.state!=='running')return;
+  if(!AU.on||AU.next<c.currentTime-.2)AU.next=c.currentTime+.05;
+  if(!AU.on)return;
+  const tr=TR[AU.track],spb=60/(tr.bpm*AU.hurry)/4;
+  while(AU.next<c.currentTime+.12){try{step(tr,AU.step,AU.next,spb)}catch(e){}AU.next+=spb;AU.step=(AU.step+1)&63}
+}
+function music(n){AU.want=n;if(!AU.ctx||AU.track===n)return;AU.track=n;AU.step=0;AU.hurry=1;AU.next=AU.ctx.currentTime+.08}
+function auInit(){
+  if(AU.ctx){if(AU.ctx.state==='suspended')AU.ctx.resume().catch(()=>{});return}
+  const C=window.AudioContext||window.webkitAudioContext;if(!C)return;
+  try{auBuild(new C());setInterval(sched,25);const w=AU.want;AU.want=null;music(w)}catch(e){AU.ctx=null}
+}
+function sfx(n){if(!AU.ctx||!AU.on||AU.ctx.state!=='running')return;try{SF[n](AU.ctx.currentTime+.01)}catch(e){}}
+function muffle(on){if(!AU.ctx)return;const f=AU.lp.frequency,t=AU.ctx.currentTime;f.cancelScheduledValues(t);f.setTargetAtTime(on?650:18000,t,.08)}
+const spk=on=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/>${on?'<path d="M16.5 9a4 4 0 0 1 0 6M19 6.5a7.5 7.5 0 0 1 0 11"/>':'<path d="m16 9 5 6m0-6-5 6"/>'}</svg>`;
+function paintSnd(){const b=$('snd');b.innerHTML=spk(AU.on);b.setAttribute('aria-pressed',String(!AU.on));b.setAttribute('aria-label',AU.on?'Mute sound':'Turn sound on')}
+function setSound(on){
+  AU.on=on;try{localStorage.setItem('spa-sound',on?'on':'off')}catch(e){}
+  paintSnd();if(AU.ctx)AU.master.gain.setTargetAtTime(on?1:0,AU.ctx.currentTime,.03);
+}
+function wheelTick(){
+  const m=getComputedStyle(wh).transform;if(!m||m==='none')return;
+  const v=m.slice(m.indexOf('(')+1,-1).split(',').map(Number),a=(Math.atan2(v[1],v[0])*180/Math.PI+360)%360,sg=Math.floor(a/45);
+  if(sg!==AU.seg){AU.seg=sg;sfx('tick')}
+}
 
 /* static art */
 $('prz').innerHTML=[['phone','iPhone 17'],['laptop','MacBook Air M5'],['coupon','Coupons']].map(([k,l])=>`<div><svg viewBox="0 0 64 64">${SVG[k]}</svg>${l}</div>`).join('');
@@ -319,9 +474,13 @@ function show(v){
   if(v==='gameV')fit();
 }
 function hud(){
-  $('score').textContent=S.score;
-  $('bar').style.width=Math.min(100,S.score/GOAL*100)+'%';
-  $('lives').innerHTML=[0,1,2].map(i=>SVG.heart.replace('<svg','<svg class="'+(i<S.lives?'':'off')+'"')).join('');
+  const r=ROUNDS[RD],v=RD===0?S.score:G.got;
+  $('scL').textContent=r.label;$('score').textContent=v;
+  $('bar').style.width=Math.min(100,v/r.goal*100)+'%';
+  $('goalT').textContent=`Goal: ${r.goal} ${r.unit}`;
+  $('side').innerHTML=RD===0?[0,1,2].map(i=>SVG.heart.replace('<svg','<svg class="'+(i<S.lives?'':'off')+'"')).join('')
+    :`<div class="sc"><small>Time</small><b class="clk" id="clk">${Math.max(0,Math.ceil(G.left))}</b></div>`;
+  $('steps').innerHTML=['Round 1','Round 2','Round 3','Prize'].map((l,i)=>`<li class="${i<DONE?'ok':i===DONE?'now':''}">${l}${i<DONE?' ✓':''}</li>`).join('');
 }
 
 /* countdowns: they quietly restart when they hit zero */
@@ -338,7 +497,7 @@ function fit(){
   const r=cv.getBoundingClientRect();if(!r.width)return;
   const d=Math.min(2,window.devicePixelRatio||1);W=r.width;H=r.height;
   cv.width=Math.round(W*d);cv.height=Math.round(H*d);cx.setTransform(d,0,0,d,0,0);
-  if(!S.run&&!$('startO').hidden)pose();
+  if(RD===0&&!S.run&&!$('startO').hidden)pose();
 }
 const ro=new ResizeObserver(fit);ro.observe(cv);
 const sc=()=>Math.min(1.2,Math.max(.8,W/420));
@@ -367,28 +526,108 @@ function upd(dt){
   S.items=S.items.filter(i=>!i.done&&i.y-i.r<H);
 }
 function grab(it,by){
-  if(it.k==='bomb'){S.lives--;S.shake=.35;S.pops.push({x:it.x,y:by-10,s:'Ouch!',c:'#17171a',t:0});hud();if(S.lives<=0)lose();return}
-  S.score+=it.pts;S.pops.push({x:it.x,y:by-10,s:'+'+it.pts,c:'#d90429',t:0});hud();
-  if(S.score>=GOAL)win();
+  if(it.k==='bomb'){sfx('bomb');S.lives--;S.shake=.35;S.pops.push({x:it.x,y:by-10,s:'Ouch!',c:'#17171a',t:0});hud();if(S.lives<=0)lose();return}
+  sfx(it.k);S.score+=it.pts;S.pops.push({x:it.x,y:by-10,s:'+'+it.pts,c:'#d90429',t:0});hud();
+  if(S.score>=ROUNDS[0].goal)cleared();
 }
 function burst(x,y,n){
   if(reduce)return;
   const cols=['#d90429','#ffd23f','#ffffff','#3fb6ea','#ff4d6d'];
   for(let i=0;i<n;i++){const a=Math.random()*Math.PI*2,sp=150+Math.random()*320;S.conf.push({x,y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp-200,a:0,w:(Math.random()-.5)*12,c:cols[i%5]})}
 }
-function win(){
-  S.run=false;S.dir=0;S.items=[];burst(W/2,H*.45,100);
-  setTimeout(()=>wait(MSG.win,()=>{$('note').hidden=false;offer.start(179);$('goWheel').focus()}),900);
+/* rounds */
+function intro(focus){
+  const r=ROUNDS[RD];
+  ['overO','note'].forEach(x=>{$(x).hidden=true});
+  $('mem').hidden=RD!==1;$('pop').hidden=RD!==2;$('pad').hidden=RD!==0;
+  music(['r1','r2','r3'][RD]);
+  G={run:false,got:0,left:r.time||0};
+  if(RD===0){S.score=0;S.lives=3;S.run=false;pose()}else S.items=[];
+  if(RD===1)memDeal();
+  if(RD===2)popSet();
+  $('stH').textContent=`Round ${RD+1}: ${r.name}`;
+  $('stP').innerHTML=(RD===0?'Win <b>3 rounds</b> to unlock the <b>Lucky Wheel</b>. ':`<b>Round ${RD} cleared!</b> `)+r.intro+(RD===2?' <b>Last round!</b>':'');
+  $('prz').hidden=RD!==0;
+  $('stHint').textContent=r.hint;
+  $('play').textContent=RD===0?'PLAY NOW':`START ROUND ${RD+1}`;
+  $('startO').hidden=false;hud();
+  if(focus)$('play').focus();
 }
-function lose(){
-  S.run=false;S.dir=0;
-  $('overT').textContent=`So close! Just ${GOAL-S.score} more points to unlock the Lucky Wheel.`;
+function startRound(){
+  ['startO','overO','note'].forEach(x=>{$(x).hidden=true});
+  if(!R.t0)R.t0=Date.now();
+  auInit();music(['r1','r2','r3'][RD]);AU.hurry=1;
+  if(RD===0)Object.assign(S,{score:0,lives:3,items:[],pops:[],conf:[],bx:.5,dir:0,t:0,next:.3,run:true,shake:0});
+  else{
+    G={run:true,got:0,left:ROUNDS[RD].time,shown:-1,open:[],lock:false,next:.4,cells:Array.from({length:9},()=>({k:null,t:0}))};
+    if(RD===1)memDeal();else popSet();
+  }
+  hud();
+}
+function cleared(){
+  S.run=false;S.dir=0;S.items=[];G.run=false;DONE=RD+1;
+  if(RD===2)for(let i=0;i<9;i++)popHide(i);
+  AU.hurry=1;sfx('clear');hud();burst(W/2,H*.45,RD===2?140:80);
+  const last=RD===2,msgs=last?MSG.win:[`Round ${RD+1} cleared!`,'Saving your progress…',`Loading Round ${RD+2}…`];
+  setTimeout(()=>wait(msgs,()=>{
+    if(last){music('prize');sfx('jack');$('note').hidden=false;offer.start(179);$('goWheel').focus()}
+    else{RD++;intro(true)}
+  }),900);
+}
+function over(title){
+  const r=ROUNDS[RD],n=r.goal-(RD===0?S.score:G.got);
+  sfx('fail');AU.hurry=1;$('ovH').textContent=title;
+  $('overT').textContent=`So close! Just ${n} more ${n===1?r.unit.slice(0,-1):r.unit} to clear Round ${RD+1}.`;
   $('overO').hidden=false;$('retry').focus();
 }
-function start(){
-  Object.assign(S,{score:0,lives:3,items:[],pops:[],conf:[],bx:.5,dir:0,t:0,next:.3,run:true,shake:0});
-  hud();['startO','overO','note'].forEach(x=>{$(x).hidden=true});
+function lose(){S.run=false;S.dir=0;over('Game over')}
+function fail(){G.run=false;if(RD===2)for(let i=0;i<9;i++)popHide(i);over("Time's up!")}
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const back='<svg viewBox="0 0 64 64"><path d="M32 5l8 17 18.5 2-13.8 12.6 3.9 18.4L32 46 15.4 55l3.9-18.4L5.5 24 24 22z" fill="#ffd23f"/></svg>';
+
+/* round 2: memory pairs */
+function memDeal(){
+  $('mem').innerHTML=shuffle([...MEMK,...MEMK]).map((k,i)=>`<button class="mc" type="button" data-k="${k}" aria-label="Card ${i+1}, face down"><span class="in"><span class="ba">${back}</span><span class="fa"><svg viewBox="0 0 64 64">${SVG[k]}</svg></span></span></button>`).join('');
 }
+$('mem').addEventListener('click',e=>{
+  const b=e.target.closest('.mc');
+  if(!b||!G.run||G.lock||b.classList.contains('up'))return;
+  sfx('flip');b.classList.add('up');b.setAttribute('aria-label',NAME[b.dataset.k]);G.open.push(b);
+  if(G.open.length<2)return;
+  const [a,c]=G.open;G.open=[];
+  if(a.dataset.k===c.dataset.k){sfx('match');a.classList.add('done');c.classList.add('done');G.got++;hud();if(G.got>=ROUNDS[1].goal)cleared();return}
+  G.lock=true;setTimeout(()=>sfx('miss'),250);
+  setTimeout(()=>{[a,c].forEach((x,i)=>{x.classList.remove('up');x.setAttribute('aria-label','Card, face down')});G.lock=false},700);
+});
+
+/* round 3: gift pop */
+function popSet(){
+  $('pop').innerHTML=Array.from({length:9},(_,i)=>`<button class="ph" type="button" data-i="${i}" aria-label="Empty hole"><span class="it"></span><span class="fx"></span></button>`).join('');
+}
+function popHide(i){
+  if(G.cells)G.cells[i].k=null;
+  const b=$('pop').children[i];if(b){b.classList.remove('up');b.setAttribute('aria-label','Empty hole')}
+}
+function popUpd(dt){
+  const els=$('pop').children;
+  G.cells.forEach((c,i)=>{if(c.k){c.t-=dt;if(c.t<=0)popHide(i)}});
+  G.next-=dt;if(G.next>0)return;
+  G.next=.5+Math.random()*.35;
+  const free=G.cells.map((c,i)=>c.k?-1:i).filter(i=>i>=0);if(!free.length)return;
+  const i=free[Math.floor(Math.random()*free.length)],k=Math.random()<.24?'bomb':'gift';
+  G.cells[i]={k,t:.9+Math.random()*.4};
+  const b=els[i];b.querySelector('.it').innerHTML=`<svg viewBox="0 0 64 64">${SVG[k]}</svg>`;
+  b.classList.add('up');b.setAttribute('aria-label',k==='gift'?'Gift, tap it':'Bomb, do not tap');
+}
+function fx(b,t,bad){const f=b.querySelector('.fx');f.textContent=t;f.className='fx'+(bad?' bad':'');void f.offsetWidth;f.classList.add('go')}
+$('pop').addEventListener('click',e=>{
+  const b=e.target.closest('.ph');if(!b||!G.run)return;
+  const i=+b.dataset.i,c=G.cells[i];if(!c.k)return;
+  if(c.k==='gift'){sfx('pop');G.got++;fx(b,'+1')}
+  else{sfx('bomb');G.got=Math.max(0,G.got-2);fx(b,'−2',1);const s=$('scr');s.classList.remove('jolt');void s.offsetWidth;s.classList.add('jolt')}
+  popHide(i);hud();
+  if(G.got>=ROUNDS[2].goal)cleared();
+});
 const circ=(x,y,r)=>{cx.beginPath();cx.arc(x,y,r,0,Math.PI*2);cx.fill()};
 const oval=(x,y,a,b,t)=>{cx.beginPath();cx.ellipse(x,y,a,b,t,0,Math.PI*2);cx.fill()};
 const rr=(x,y,w,h,r)=>{cx.beginPath();if(cx.roundRect)cx.roundRect(x,y,w,h,r);else cx.rect(x,y,w,h)};
@@ -447,7 +686,7 @@ function draw(dt){
   for(let i=0;i<n;i++){c.fillStyle=i%2?'#ffffff':'#d90429';c.fillRect(i*sw,0,sw+1,16);circ(i*sw+sw/2,16,sw/2)}
   c.fillStyle='#3a9d4a';c.fillRect(0,H-26,W,26);c.fillStyle='#57c26a';c.fillRect(0,H-26,W,6);
   for(const it of S.items)sprite(it);
-  const bw=bwid();basket(bw/2+S.bx*(W-bw),H-62,bw);
+  if(RD===0){const bw=bwid();basket(bw/2+S.bx*(W-bw),H-62,bw)}
   c.textAlign='center';c.textBaseline='alphabetic';c.font='24px "Lilita One",sans-serif';
   for(const p of S.pops){p.t+=dt;c.globalAlpha=Math.max(0,1-p.t/.9);c.fillStyle=p.c;c.fillText(p.s,p.x,p.y-p.t*50)}
   c.globalAlpha=1;S.pops=S.pops.filter(p=>p.t<.9);
@@ -457,8 +696,17 @@ function draw(dt){
 }
 let last=performance.now();
 function loop(now){
+  if(R.spinning)wheelTick();
   const dt=Math.min(.05,(now-last)/1000);last=now;
-  if(!$('gameV').hidden){if(S.run)upd(dt);draw(dt)}
+  if(!$('gameV').hidden){
+    if(RD===0){if(S.run)upd(dt)}
+    else if(G.run){
+      G.left-=dt;if(RD===2)popUpd(dt);
+      const s=Math.max(0,Math.ceil(G.left));if(s!==G.shown){G.shown=s;if(s<=10&&s>0)AU.hurry=1.12;if(s<=5&&s>0)sfx('beep');const c=$('clk');if(c)c.textContent=s}
+      if(G.left<=0)fail();
+    }
+    draw(dt);
+  }
   requestAnimationFrame(loop);
 }
 
@@ -476,8 +724,8 @@ for(const [id,d] of [['L',-1],['R',1]]){
   b.addEventListener('pointerdown',e=>{e.preventDefault();S.dir=d});
   ['pointerup','pointerleave','pointercancel'].forEach(t=>b.addEventListener(t,()=>{S.dir=0}));
 }
-$('play').addEventListener('click',start);
-$('retry').addEventListener('click',start);
+$('play').addEventListener('click',startRound);
+$('retry').addEventListener('click',startRound);
 $('goWheel').addEventListener('click',()=>wait(MSG.wheel,()=>{show('wheelV');$('spin').focus()}));
 
 /* rigged wheel: spin 1 lands on "Try again" right beside the MacBook, spin 2 lands on iPhone 17 */
@@ -492,18 +740,18 @@ $('spin').addEventListener('click',()=>{
   rot+=360*5+delta;wh.style.transform=`rotate(${rot}deg)`;
   setTimeout(()=>{
     R.spinning=false;R.spins++;$('spin').disabled=false;
-    if(R.spins===1){wmsg('So close! The MacBook Air M5 was right there. Lucky you: <b>1 free spin left</b>.');$('spin').textContent='SPIN AGAIN!'}
-    else{wmsg('<b>YOU WON an iPhone 17!</b> Claim it before the timer runs out.');$('spin').textContent='CLAIM MY iPHONE'}
+    if(R.spins===1){sfx('near');wmsg('So close! The MacBook Air M5 was right there. Lucky you: <b>1 free spin left</b>.');$('spin').textContent='SPIN AGAIN!'}
+    else{sfx('jack');wmsg('<b>YOU WON an iPhone 17!</b> Claim it before the timer runs out.');$('spin').textContent='CLAIM MY iPHONE'}
     $('spin').focus();
   },reduce?60:4350);
 });
-function toForm(){wait(MSG.form,()=>{show('formV');formT.start(299);R.formStart=Date.now();R.fails=0;R.target=Math.random()<.5?2:3;R.lastBad='';$('f_fullName').focus()})}
+function toForm(){wait(MSG.form,()=>{music('urge');show('formV');formT.start(299);R.formStart=Date.now();R.fails=0;R.target=Math.random()<.5?2:3;R.lastBad='';$('f_fullName').focus()})}
 
 /* claim form: values are never stored or sent; only which boxes had text */
 function finish(walked){
   const filled=walked?[]:FIELDS.filter(([k])=>$('f_'+k).value.trim()!=='').map(f=>f[0]);
   const secs=Math.round((Date.now()-R.formStart)/1000);
-  $('claim').reset();formT.stop();offer.stop();
+  $('claim').reset();formT.stop();offer.stop();music(null);sfx(walked?'good':'down');
   reveal(filled,walked,secs);
 }
 function clearErr(){
@@ -515,7 +763,7 @@ function clearErr(){
 /* the first 2-3 submissions are always rejected with a made-up error on a random filled field */
 function attempt(){
   if(R.fails>=R.target){finish(false);return}
-  R.fails++;clearErr();
+  R.fails++;clearErr();sfx('buzz');
   const filled=FIELDS.map(f=>f[0]).filter(k=>$('f_'+k).value.trim()!=='');
   let pool=filled.filter(k=>k!==R.lastBad);if(!pool.length)pool=filled;
   const eb=$('eb');eb.hidden=false;
@@ -534,6 +782,7 @@ $('leave').addEventListener('click',()=>finish(true));
 function renderFlags(){
   $('flags').innerHTML=FLAGS.map(([h,p],i)=>{const on=seen.has(i);return `<div class="fl${on?' on':''}"><h3>${h}</h3><p>${p}</p><button type="button" data-i="${i}" aria-pressed="${on}">${on?'Noticed it':'Mark as noticed'}</button></div>`}).join('');
   $('cnt').textContent=`You noticed ${seen.size} of ${FLAGS.length}`;
+  $('flH').textContent=`${FLAGS.length} red flags. How many did you notice?`;
 }
 $('flags').addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
@@ -545,9 +794,10 @@ function reveal(filled,walked,secs){
   $('rvTitle').textContent=walked?'Well done. You walked away.':'Stop. This was a scam.';
   $('rvNum').textContent=n+'/9';
   const fx=R.fails&&!walked?` The form also rejected you ${R.fails} time${R.fails>1?'s':''} with made-up errors, so you would re-check and re-type everything.`:'';
-  $('rvLead').textContent=walked?'You left without typing anything. That is exactly the right move. The game, the wheel and the prize were a trap, built for this lesson.'
-    :n?`You handed over ${n} of 9 personal details${secs>0?` in ${secs} seconds`:''}. The game, the wheel and the prize were fake. Your details were the real goal.${fx}`
-    :'You pressed claim without typing anything. Good instinct to hold back. The game, the wheel and the prize were fake. Your details were the real goal.'+fx;
+  const mins=Math.max(1,Math.round((Date.now()-(R.t0||Date.now()))/60000));
+  $('rvLead').textContent=walked?'You left without typing anything, even after clearing three rounds. That is exactly the right move. The games, the wheel and the prize were a trap, built for this lesson.'
+    :n?`You played for about ${mins} min to clear three rounds, then handed over ${n} of 9 personal details${secs>0?` in ${secs} seconds`:''}. The games, the wheel and the prize were fake. Your details were the real goal.${fx}`
+    :'You pressed claim without typing anything. Good instinct to hold back. The games, the wheel and the prize were fake. Your details were the real goal.'+fx;
   $('tiles').innerHTML=FIELDS.map(([k,l,i])=>{const s=filled.includes(k);return `<div class="tile ${s?'sent':'kept'}"><div class="tr">${ic(i)}<span class="stamp">${s?'SENT':'KEPT'}</span></div>${l}</div>`}).join('');
   $('risk').innerHTML=RISKS.map(([ks,h,p])=>`<div class="rk"><div><b>${h}</b>${ks.some(k=>filled.includes(k))?'<span class="tag">You shared this</span>':''}</div><p>${p}</p></div>`).join('');
   seen.clear();renderFlags();show('reveal');
@@ -555,15 +805,19 @@ function reveal(filled,walked,secs){
 $('again').addEventListener('click',()=>{
   R.spins=0;R.spinning=false;R.fails=0;clearErr();$('spin').textContent='SPIN!';wmsg('You have <b>2 free spins</b>. Good luck!');
   document.querySelectorAll('.ext').forEach(e=>{e.hidden=true});
-  Object.assign(S,{score:0,lives:3,run:false,conf:[],pops:[]});hud();
-  ['overO','note'].forEach(x=>{$(x).hidden=true});$('startO').hidden=false;
-  show('gameV');pose();
+  Object.assign(S,{score:0,lives:3,run:false,conf:[],pops:[]});
+  RD=0;DONE=0;R.t0=0;show('gameV');intro(true);
 });
 
 /* fake winners ticker */
 setInterval(()=>{if(!document.body.classList.contains('lure'))return;wi=(wi+1)%WIN.length;$('tickT').innerHTML=WIN[wi]},3000);
 
-hud();fit();pose();requestAnimationFrame(loop);
+paintSnd();
+$('snd').addEventListener('click',()=>{auInit();setSound(!AU.on)});
+addEventListener('pointerdown',auInit);
+addEventListener('keydown',e=>{auInit();if((e.key==='m'||e.key==='M')&&!/INPUT|TEXTAREA/.test(e.target.tagName))setSound(!AU.on)});
+document.addEventListener('visibilitychange',()=>{if(!AU.ctx)return;if(document.hidden)AU.ctx.suspend().catch(()=>{});else AU.ctx.resume().catch(()=>{})});
+intro(false);fit();requestAnimationFrame(loop);
 }
 </script>
 </body>
