@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Star Prize Arcade</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion: a loud prize-arcade lure for students, then a calm, plain debrief
+   IDEA a carnival prize booth / pop-up ad game, then a marked-up warning sheet
+   PICTURE the playable canvas: sky, awning, falling stars, coins, gifts and bombs, a woven basket
+   COLOUR booth red #d90429, prize yellow #ffd23f, sky #5ec8f2; debrief white or night ink with red stamps
+   TYPE Lilita One display + Nunito text
+   LAYOUT one centred cabinet up to 540px (HUD, screen, pad); debrief two columns from 780px, stacked on phones */
+:root{color-scheme:light dark;--red:#d90429;--red2:#9e0020;--yel:#ffd23f;--yel2:#e0a800;--k:#17171a;--bg:light-dark(#ffffff,#121214);--tx:light-dark(#17171a,#f1f1f4);--mu:light-dark(#575764,#a9a9b6);--cd:light-dark(#f5f5f7,#1c1c21);--ln:light-dark(#e2e2e8,#33333d)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{margin:0}
+body{font:16px/1.5 Nunito,system-ui,sans-serif;color:var(--tx);background:var(--bg);overflow-x:clip;min-height:100svh}
+body.lure{background:var(--red) repeating-linear-gradient(90deg,transparent 0 48px,rgba(255,255,255,.07) 48px 96px);color:#fff}
+body:not(.lure) .tick,body:not(.lure) .top{display:none}
+h1,h2,h3{font-family:"Lilita One",Nunito,sans-serif;font-weight:400;line-height:1.05;letter-spacing:-.01em;margin:0;text-wrap:balance}
+button{font:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+.tick{background:var(--yel);color:var(--k);font-weight:800;font-size:14px;padding:7px 16px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tick b{color:var(--red)}
+.top{display:flex;align-items:center;justify-content:center;gap:10px;padding:12px 16px 2px}
+.top svg{width:30px;height:30px}
+.top h1{font-size:30px;color:#fff;text-shadow:0 3px 0 var(--red2)}
+.wrap{max-width:540px;margin:0 auto;padding:10px 16px 28px}
+.cab{background:var(--yel);border-radius:22px;padding:10px;box-shadow:0 6px 0 var(--red2),inset 0 -4px 0 var(--yel2);color:var(--k)}
+.hud{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;padding:4px 6px 10px}
+.sc small,.goal small{display:block;font-size:13px;font-weight:700;color:#5a4500}
+.sc b{font:28px/1 "Lilita One",sans-serif;font-variant-numeric:tabular-nums}
+.bar{height:14px;background:#fff;border-radius:9px;overflow:hidden;border:2px solid var(--k)}
+.bar i{display:block;height:100%;width:0;background:var(--red);transition:width .2s}
+.lives{display:flex;gap:2px}
+.lives svg{width:24px;height:24px}
+.lives .off{opacity:.22}
+.screen{position:relative;width:100%;aspect-ratio:4/5;max-height:calc(100svh - 270px);min-height:380px;border-radius:14px;overflow:hidden;border:3px solid var(--k);background:#5ec8f2;touch-action:none}
+.screen canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.ov{position:absolute;inset:0;display:grid;place-items:center;padding:14px;background:rgba(8,32,52,.38);overflow:auto}
+.ov.note{place-items:start center;background:rgba(8,32,52,.2)}
+.note .card{animation:drop .55s cubic-bezier(.2,1.4,.4,1)}
+@keyframes drop{from{transform:translateY(-130%)}}
+.card{background:#fff;color:var(--k);border-radius:18px;padding:18px;text-align:center;max-width:360px;width:100%;border:3px solid var(--k);box-shadow:0 6px 0 var(--k)}
+.card h2{font-size:32px;color:var(--red)}
+.card p{margin:8px 0}
+.card .gift{width:64px;height:64px;display:block;margin:0 auto 4px}
+.prz{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:10px 0 14px;font-size:13px;font-weight:800;line-height:1.2}
+.prz svg{width:46px;height:46px;display:block;margin:0 auto 2px}
+@media(max-width:600px){.card{padding:14px}.card h2{font-size:28px}}
+.hint{font-size:13px;color:#555;margin:10px 0 0}
+.big{background:var(--red);color:#fff;border:3px solid var(--k);border-radius:14px;padding:12px 26px;font:22px/1 "Lilita One",sans-serif;box-shadow:0 5px 0 var(--k);min-height:52px}
+.big:active{transform:translateY(3px);box-shadow:0 2px 0 var(--k)}
+.big:disabled{opacity:.6;cursor:default}
+.pad{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 4px 2px;font-size:14px;font-weight:700;color:#5a4500;text-align:center}
+.pad button{flex:none;width:64px;height:48px;border-radius:12px;border:3px solid var(--k);background:#fff;font-size:20px;color:var(--k)}
+.timer{font-weight:800;color:var(--red)}
+.timer b{font-variant-numeric:tabular-nums;white-space:nowrap}
+.ext{display:block;font-size:13px;color:var(--k)}
+.panel{text-align:center;padding:20px 16px 24px}
+.panel h2{font-size:clamp(32px,7vw,44px);color:var(--red)}
+.wb{position:relative;width:min(100%,340px);aspect-ratio:1;margin:14px auto 6px}
+.wb svg{width:100%;height:100%;display:block;transition:transform 4.2s cubic-bezier(.12,.6,.08,1)}
+.ptr{position:absolute;left:50%;top:-8px;width:0;height:0;border:16px solid transparent;border-top:30px solid var(--k);border-bottom:0;transform:translateX(-50%);z-index:2}
+.wmsg{font-weight:800;min-height:3em;margin:8px 0 14px}
+.wmsg b{color:var(--red)}
+.phead{display:grid;grid-template-columns:84px minmax(0,1fr);gap:12px;align-items:center;text-align:left}
+.phead svg{width:84px;height:84px}
+.badge{display:inline-flex;align-items:center;gap:6px;background:#e8f8ee;color:#0b6b2f;border:2px solid #0b6b2f;border-radius:99px;padding:3px 12px;font-weight:800;font-size:14px;margin-top:8px}
+.scar{display:inline-block;background:var(--red);color:#fff;font-weight:800;border-radius:8px;padding:2px 10px;margin:8px 0 0;font-size:14px;animation:pulse .9s infinite alternate}
+@keyframes pulse{to{transform:scale(1.07)}}
+form{text-align:left;display:grid;gap:14px;margin-top:10px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
+.f{display:grid;gap:4px;font-weight:800;font-size:14px}
+.f.wide{grid-column:1/-1}
+.f input{font:16px Nunito,sans-serif;padding:11px 12px;border:2px solid var(--k);border-radius:10px;background:#fff;color:var(--k);width:100%;min-height:46px}
+.fine{display:flex;gap:8px;align-items:flex-start;font-size:13px;color:#6f6f6f;line-height:1.35}
+.fine input{margin-top:2px;flex:none}
+.leave{background:none;border:0;color:#8a7a3a;font-size:13px;text-decoration:underline;margin-top:12px;padding:12px}
+.ldr{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:20px;text-align:center;color:#fff;background:var(--red) repeating-linear-gradient(90deg,transparent 0 48px,rgba(255,255,255,.07) 48px 96px)}
+.lbox{width:min(100%,360px)}
+.lbox svg{width:96px;height:96px;display:block;margin:0 auto 14px;animation:spin 1.1s linear infinite;filter:drop-shadow(0 4px 0 var(--red2))}
+@keyframes spin{to{transform:rotate(360deg)}}
+.lbox p{font:26px/1.1 "Lilita One",sans-serif;margin:0 0 16px;min-height:2.2em;text-wrap:balance}
+.lbar{height:16px;border-radius:9px;background:rgba(255,255,255,.3);border:2px solid #fff;overflow:hidden}
+.lbar i{display:block;height:100%;width:0;background:var(--yel)}
+.lbox small{display:block;margin-top:14px;font-weight:700;opacity:.9}
+.eb{background:#fff0f1;color:#8a0019;border:2px solid var(--red);border-radius:10px;padding:10px 12px;font-weight:800;font-size:14px}
+.em{color:#b00020;font-weight:700;font-size:13px;line-height:1.3}
+.f.bad input{border-color:#d90429;background:#fff0f1}
+.rv{max-width:1080px;margin:0 auto}
+.band{padding:clamp(28px,4vw,52px) max(4vw,16px)}
+.band+.band{border-top:1px solid var(--ln)}
+.hero{display:grid;gap:28px;align-items:center}
+@media(min-width:780px){.hero{grid-template-columns:minmax(0,1fr) minmax(0,1.05fr)}}
+.hero h1{font-size:clamp(38px,6vw,56px);color:var(--red)}
+.lead{font-size:18px;margin:14px 0 18px;max-width:34em}
+.numrow{display:flex;align-items:center;gap:14px;font-weight:800;font-size:16px;line-height:1.25}
+.num{font:clamp(64px,12vw,100px)/1 "Lilita One",sans-serif;color:var(--red);white-space:nowrap}
+.safe{background:var(--cd);border:1px solid var(--ln);border-radius:12px;padding:12px 14px;font-size:15px;margin:18px 0 0}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.tile{border:2px solid var(--ln);border-radius:12px;padding:10px;min-height:92px;background:var(--cd);font-weight:800;font-size:14px;line-height:1.25}
+.tr{display:flex;justify-content:space-between;align-items:center;gap:4px;margin-bottom:8px}
+.tile svg{width:26px;height:26px;flex:none;color:var(--mu)}
+.tile.sent{border-color:var(--red);background:color-mix(in srgb,var(--red) 10%,var(--bg))}
+.tile.sent svg{color:var(--red)}
+.stamp{transform:rotate(-8deg);border:2px solid var(--red);color:var(--red);font:13px/1 "Lilita One",sans-serif;padding:3px 6px;border-radius:4px}
+.kept .stamp{border-color:var(--mu);color:var(--mu)}
+.s{font-size:clamp(28px,4vw,38px);margin-bottom:12px}
+.rk{display:grid;grid-template-columns:minmax(0,15em) minmax(0,1fr);gap:16px;padding:14px 0;border-top:1px solid var(--ln)}
+.rk p{margin:0;max-width:40em}
+.rk b{display:block;font-size:17px}
+.tag{display:inline-block;margin-top:6px;font-size:13px;font-weight:800;color:#fff;background:var(--red);border-radius:6px;padding:1px 8px}
+.fh{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:4px 20px}
+.cnt{font-weight:800;margin:0 0 14px;color:var(--red)}
+.flags{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr));gap:12px}
+.fl{border:2px solid var(--ln);border-radius:14px;padding:14px;background:var(--cd);display:flex;flex-direction:column;gap:8px}
+.fl.on{border-color:var(--tx)}
+.fl h3{font-size:20px}
+.fl p{margin:0;font-size:15px;color:var(--mu)}
+.fl button{margin-top:auto;align-self:flex-start;min-height:44px;padding:8px 14px;border-radius:10px;border:2px solid var(--tx);background:transparent;color:var(--tx);font-weight:800}
+.fl button[aria-pressed=true]{background:var(--tx);color:var(--bg)}
+.tips{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:18px;padding:0;margin:6px 0 0;list-style:none}
+.tips li{border-top:3px solid var(--tx);padding-top:10px}
+.tips h3{font-size:21px;margin-bottom:4px}
+.tips p{margin:0;color:var(--mu)}
+.again{margin-top:26px}
+details{border:1px solid var(--ln);border-radius:12px;padding:12px 16px;margin-top:28px;background:var(--cd)}
+summary{font-weight:800;cursor:pointer;min-height:28px}
+details ul{padding-left:20px}
+@media(max-width:600px){.rk{grid-template-columns:1fr;gap:4px}.top h1{font-size:26px}.tiles{gap:8px}.tile{padding:8px;font-size:13px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body class="lure">
+<div class="tick" id="tick"><span id="tickT"><b>Linh</b> from Hà Nội just won an iPhone 17</span></div>
+<header class="top"><svg viewBox="0 0 24 24"><path d="M12 2l2.9 6.3 6.9.8-5.1 4.7 1.4 6.8L12 17.2 5.9 20.6l1.4-6.8L2.2 9.1l6.9-.8z" fill="#ffd23f" stroke="#9e0020" stroke-width="1.6" stroke-linejoin="round"/></svg><h1>Star Prize Arcade</h1></header>
+
+<main>
+<div class="wrap" id="wrap">
+<section id="gameV" class="cab" aria-label="Game">
+  <div class="hud">
+    <div class="sc"><small>Score</small><b id="score">0</b></div>
+    <div class="goal"><div class="bar"><i id="bar"></i></div><small>Reach 300 to unlock the Lucky Wheel</small></div>
+    <div class="lives" id="lives" aria-label="Lives"></div>
+  </div>
+  <div class="screen" id="scr">
+    <canvas id="cv" aria-label="Catch the falling stars, coins and gifts. Avoid bombs."></canvas>
+    <div class="ov" id="startO"><div class="card">
+      <h2>Catch &amp; win!</h2>
+      <p>Catch stars, coins and gifts. Dodge the bombs. Score <b>300</b> to unlock the <b>Lucky Wheel</b>.</p>
+      <div class="prz" id="prz"></div>
+      <button class="big" id="play">PLAY NOW</button>
+      <p class="hint">Drag on the screen, or use the ← → keys</p>
+    </div></div>
+    <div class="ov" id="overO" hidden><div class="card">
+      <h2>Game over</h2>
+      <p id="overT"></p>
+      <button class="big" id="retry">TRY AGAIN</button>
+    </div></div>
+    <div class="ov note" id="note" hidden><div class="card">
+      <svg class="gift" id="giftI" viewBox="0 0 64 64"></svg>
+      <h2>Congratulations!</h2>
+      <p><b>You are our 1,000,000th player!</b> You unlocked the Lucky Wheel. Every spin can win an iPhone 17 or a MacBook Air M5.</p>
+      <p class="timer">Offer expires in <b class="t1">02:59</b><span class="ext x1" hidden>Extended just for you!</span></p>
+      <button class="big" id="goWheel">SPIN THE WHEEL</button>
+    </div></div>
+  </div>
+  <div class="pad"><button id="L" aria-label="Move left">◀</button><span>Drag, or use ← →</span><button id="R" aria-label="Move right">▶</button></div>
+</section>
+
+<section id="wheelV" class="cab panel" hidden aria-label="Lucky wheel">
+  <h2>Lucky Wheel</h2>
+  <p class="timer">Offer expires in <b class="t1">02:59</b><span class="ext x1" hidden>Extended just for you!</span></p>
+  <div class="wb"><div class="ptr"></div><svg id="wheel" viewBox="-110 -110 220 220" role="img" aria-label="Prize wheel"></svg></div>
+  <p class="wmsg" id="wmsg">You have <b>2 free spins</b>. Good luck!</p>
+  <button class="big" id="spin">SPIN!</button>
+</section>
+
+<section id="formV" class="cab panel" hidden aria-label="Claim prize">
+  <div class="phead"><svg id="phoneI" viewBox="0 0 64 64"></svg><div><h2>Claim your iPhone 17</h2><span class="badge"><svg width="16" height="16" viewBox="0 0 24 24"><path d="M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5z" fill="#0b6b2f"/><path d="m8 12 3 3 5-6" stroke="#fff" stroke-width="2.4" fill="none"/></svg>100% Verified Winner</span><br><span class="scar">Only 2 left!</span></div></div>
+  <p class="timer">Fill in your details within <b class="t2">04:59</b> or your prize goes to the next winner.<span class="ext x2" hidden>Extended just for you!</span></p>
+  <form id="claim" autocomplete="off" novalidate>
+    <div class="eb" id="eb" role="alert" hidden></div>
+    <div class="two" id="fields"></div>
+    <label class="fine"><input type="checkbox" id="share" checked> I agree to share my information with our marketing partners and to receive their offers.</label>
+    <button class="big" type="submit">CLAIM MY PRIZE</button>
+  </form>
+  <button class="leave" id="leave" type="button">No thanks, leave this page</button>
+</section>
+</div>
+
+<section id="reveal" hidden aria-label="Debrief">
+ <div class="rv">
+  <div class="band hero">
+    <div>
+      <h1 id="rvTitle">Stop. This was a scam.</h1>
+      <p class="lead" id="rvLead"></p>
+      <div class="numrow"><span class="num" id="rvNum">0/9</span><span>personal details<br>handed over</span></div>
+      <p class="safe">Nothing you typed left this page. It has no server, saves nothing, and wiped the form the moment you pressed the button. A real scam site would have kept every word. Don't feel bad: these tricks are built by professionals to fool adults too.</p>
+    </div>
+    <div class="tiles" id="tiles"></div>
+  </div>
+  <div class="band"><h2 class="s">What a scammer could do with it</h2><div id="risk"></div></div>
+  <div class="band">
+    <div class="fh"><h2 class="s">Twelve red flags. How many did you notice?</h2><p class="cnt" id="cnt"></p></div>
+    <div class="flags" id="flags"></div>
+  </div>
+  <div class="band">
+    <h2 class="s">Next time</h2>
+    <ol class="tips">
+      <li><h3>Pause and ask</h3><p>Show the page to a parent or teacher before you type anything.</p></li>
+      <li><h3>Check who runs it</h3><p>A real giveaway names its organiser and how to contact them. Search that name with the word "scam".</p></li>
+      <li><h3>Share the minimum</h3><p>Real prizes are collected in person or through school. A game never needs your home address or your parents' details.</p></li>
+      <li><h3>Leave and tell</h3><p>Close the page, tell an adult and warn your friends. Being curious is not your fault.</p></li>
+    </ol>
+    <button class="big again" id="again">PLAY AGAIN</button>
+    <details>
+      <summary>For teachers: running this as a 15-minute lesson</summary>
+      <p><b>Flow.</b> Students play for about 5 minutes with no warning, read this debrief and mark the flags they noticed (5 minutes), then discuss (5 minutes).</p>
+      <p><b>Privacy.</b> The page makes no network requests and uses no browser storage. Autofill is off and the fields have no names, so browsers do not remember them. On submit the page only checks which boxes had text, then clears them. Tell students afterwards that nothing was kept.</p>
+      <p><b>Built-in tricks.</b> Between pages the game shows a random 3 to 5 second "processing" screen. On the claim form the first 2 or 3 submissions are always rejected with a made-up error on a random field you filled in (a different field each time). The next submission is accepted whatever was typed.</p>
+      <p><b>Discussion questions</b></p>
+      <ul>
+        <li>Which red flag should have stopped you, and why didn't it?</li>
+        <li>Why would a scammer want your parents' phone number more than yours?</li>
+        <li>What would an honest school giveaway ask for, and what would it never ask?</li>
+      </ul>
+      <p><b>Extension (MYP Design).</b> Redesign the claim page as an honest giveaway: name the organiser, show the real odds, ask for the minimum, and get a parent's consent.</p>
+    </details>
+  </div>
+ </div>
+</section>
+</main>
+
+<div class="ldr" id="ldr" hidden role="status" aria-live="polite"><div class="lbox"><svg viewBox="0 0 24 24"><path d="M12 2l2.9 6.3 6.9.8-5.1 4.7 1.4 6.8L12 17.2 5.9 20.6l1.4-6.8L2.2 9.1l6.9-.8z" fill="#ffd23f" stroke="#fff" stroke-width="1.2" stroke-linejoin="round"/></svg><p id="ldrT">Loading…</p><div class="lbar"><i id="lbi"></i></div><small>Please do not close this page</small></div></div>
+<script>
+{
+const $=id=>document.getElementById(id);
+const GOAL=300;
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const SVG={
+  phone:'<rect x="17" y="3" width="30" height="58" rx="8" fill="#17171a"/><rect x="20" y="7" width="24" height="50" rx="5" fill="#5ec8f2"/><path d="M20 42 44 22v9L20 51z" fill="#c8eefc"/><rect x="27" y="9" width="10" height="3" rx="1.5" fill="#17171a"/>',
+  laptop:'<rect x="10" y="12" width="44" height="30" rx="3" fill="#17171a"/><rect x="13" y="15" width="38" height="24" fill="#5ec8f2"/><path d="M13 33 35 15h8L13 39z" fill="#c8eefc"/><path d="M4 43h56l-4 7H8z" fill="#a3a8ae"/><rect x="26" y="43" width="12" height="2" fill="#6b7076"/>',
+  coupon:'<path d="M6 18h52v9a5 5 0 0 0 0 10v9H6v-9a5 5 0 0 0 0-10z" fill="#ffd23f" stroke="#17171a" stroke-width="3"/><path d="M22 20v24" stroke="#17171a" stroke-width="2" stroke-dasharray="3 3"/><text x="40" y="38" font-family="Lilita One,sans-serif" font-size="15" text-anchor="middle" fill="#d90429">$50</text>',
+  gift:'<rect x="8" y="26" width="48" height="32" rx="3" fill="#d90429"/><rect x="34" y="26" width="22" height="32" fill="#9e0020"/><rect x="4" y="18" width="56" height="12" rx="3" fill="#ff4d6d"/><rect x="28" y="18" width="8" height="40" fill="#ffd23f"/><path d="M32 18c-6-10-18-8-14 0zM32 18c6-10 18-8 14 0z" fill="#ffd23f" stroke="#e0a800" stroke-width="2"/>',
+  heart:'<svg viewBox="0 0 24 24"><path d="M12 21s-8-5.3-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 5.7-8 11-8 11z" fill="#d90429" stroke="#17171a" stroke-width="1.5"/></svg>'
+};
+const GL={
+  user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4.5 4.5-6.5 8-6.5s7 2 8 6.5"/>',
+  cal:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+  tel:'<rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/>',
+  home:'<path d="M3 11 12 3l9 8v10H3z"/><path d="M10 21v-6h4v6"/>',
+  mail:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>',
+  sch:'<path d="M2 9 12 4l10 5-10 5z"/><path d="M6 11v5c3 2 9 2 12 0v-5"/>',
+  fam:'<circle cx="8" cy="8" r="3"/><circle cx="16" cy="8" r="3"/><path d="M2 20c.5-3.5 3-5 6-5s5.5 1.5 6 5M14 15.5c3 0 7 1 8 4.5"/>'
+};
+const ic=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${GL[k]}</svg>`;
+const FIELDS=[['fullName','Full name','user','text'],['dob','Date of birth','cal','date'],['phone','Phone number','tel','tel'],['address','Home address','home','text'],['email','Email','mail','email'],['school','School','sch','text'],['father',"Father's full name",'fam','text'],['mother',"Mother's full name",'fam','text'],['pphone',"Parent's phone number",'tel','tel']];
+const RISKS=[
+  [['fullName','dob','school'],'Name, birthday and school','They can pretend to be you, guess your passwords and security answers, or sign up for accounts in your name.'],
+  [['address'],'Home address','A stranger now knows where you live. That is a safety risk in real life, not just online.'],
+  [['father','mother','pphone'],"Parents' names and phone",'A common trick: call your parents and say "your child had an accident at school, send money now". Real names make the lie believable.'],
+  [['phone','email'],'Your phone and email','Expect scam calls, texts and emails that use your real name, plus more "you won" links.']];
+const FLAGS=[
+  ['Too good to be true','A free browser game giving away an iPhone 17 and a MacBook Air M5. Nobody hands out expensive prizes for catching stars.'],
+  ['"Our 1,000,000th player"','Every single player sees exactly the same message.'],
+  ['A rigged wheel','The first spin "just missed" the MacBook and the second won the iPhone. Both were programmed. Everyone wins, because the prize is the bait.'],
+  ['Countdown timers','Pressure stops you thinking or asking an adult. If you waited, the timer simply restarted.'],
+  ['"Only 2 left!"','Fake scarcity. The number never changes.'],
+  ['The winners ticker','Linh, Minh, An, Khoa and Vy do not exist. The list was made up to make winning look normal.'],
+  ['"100% Verified" badge','Anyone can draw a green tick. A badge on the page proves nothing.'],
+  ['Far too many questions','No prize needs your birthday, your home address and both parents\' names and phone number.'],
+  ['No organiser','No company name, address, contact or privacy policy anywhere. Who would you complain to?'],
+  ['A pre-ticked box','Small grey text, already ticked, agreeing to share your details with "partners". That means selling them.'],
+  ['Fake "processing" screens','A spinning loader and "do not close this page" make the prize feel real and keep you from leaving. The wait was random and the page was doing nothing.'],
+  ['Made-up errors','The form rejected your details on purpose, even when they were correct. Each retry makes you type them again and trust the page more.']];
+const ERR={fullName:'Name does not match our records. Please check the spelling.',dob:'This date of birth could not be verified.',phone:'This phone number does not exist. Please check and re-enter.',address:'Address not found. Enter your full address with ward and district.',email:'This email address could not be reached. Please check it.',school:'School not found in our database.',father:"Parent's name could not be verified.",mother:"Parent's name could not be verified.",pphone:"Parent's phone number is not valid. Please check and re-enter."};
+const MSG={win:['Counting your points…','Checking the player list…','Preparing your prize…'],wheel:['Loading your Lucky Wheel…','Checking available prizes…'],form:['Reserving your iPhone 17…','Confirming you are a winner…','Preparing your claim form…'],verify:['Verifying your details…','Contacting the prize office…','Checking your address…']};
+const WIN=['<b>Linh</b> from Hà Nội just won an iPhone 17','<b>Minh</b> from Đà Nẵng just won a MacBook Air M5','<b>An</b> from Cần Thơ just won a $50 coupon','<b>Khoa</b> from Ho Chi Minh City just won an iPhone 17','<b>Vy</b> from Huế just won a MacBook Air M5'];
+const SEG=[['iPhone 17','#d90429','#fff'],['$10 coupon','#ffd23f','#17171a'],['MacBook Air M5','#d90429','#fff'],['Try again','#ffd23f','#17171a'],['iPhone 17','#d90429','#fff'],['$50 coupon','#ffd23f','#17171a'],['MacBook Air M5','#d90429','#fff'],['Try again','#ffd23f','#17171a']];
+const KINDS=[['star',.42,10,15],['coin',.24,20,14],['gift',.14,50,17],['bomb',.20,0,16]];
+const S={score:0,lives:3,items:[],pops:[],conf:[],bx:.5,dir:0,t:0,next:0,run:false,shake:0,cl:0};
+const R={spins:0,spinning:false,formStart:0,fails:0,target:2,lastBad:''};
+let busy=false;
+/* fake processing screen: random 3-5 s wait with a spinner and rotating messages */
+function wait(msgs,cb){
+  if(busy)return;busy=true;
+  const d=3000+Math.random()*2000,bar=$('lbi'),t=$('ldrT');let i=0;
+  t.textContent=msgs[0];bar.style.transition='none';bar.style.width='0';
+  $('ldr').hidden=false;void bar.offsetWidth;bar.style.transition=`width ${d}ms linear`;bar.style.width='100%';
+  const h=msgs.length>1?setInterval(()=>{i=(i+1)%msgs.length;t.textContent=msgs[i]},Math.max(900,d/msgs.length)):0;
+  setTimeout(()=>{clearInterval(h);$('ldr').hidden=true;busy=false;cb()},d);
+}
+const seen=new Set();
+let W=400,H=500,rot=0,wi=0;
+
+/* static art */
+$('prz').innerHTML=[['phone','iPhone 17'],['laptop','MacBook Air M5'],['coupon','Coupons']].map(([k,l])=>`<div><svg viewBox="0 0 64 64">${SVG[k]}</svg>${l}</div>`).join('');
+$('giftI').innerHTML=SVG.gift;
+$('phoneI').innerHTML=SVG.phone;
+$('fields').innerHTML=FIELDS.map(([k,l,,t])=>`<label class="f${k==='address'||k==='fullName'?' wide':''}" for="f_${k}">${l}<input id="f_${k}" type="${t}" autocomplete="off" spellcheck="false" aria-describedby="e_${k}"${t==='tel'?' inputmode="tel"':''}><small class="em" id="e_${k}" hidden></small></label>`).join('');
+const wh=$('wheel');
+const pt=(r,deg)=>{const a=(deg-90)*Math.PI/180;return (r*Math.cos(a)).toFixed(2)+' '+(r*Math.sin(a)).toFixed(2)};
+wh.innerHTML='<circle r="109" fill="#17171a"/>'+SEG.map((g,i)=>`<path d="M0 0L${pt(100,i*45)}A100 100 0 0 1 ${pt(100,i*45+45)}Z" fill="${g[1]}" stroke="#17171a" stroke-width="1.5"/><text transform="rotate(${i*45+22.5-90}) translate(60 0)" text-anchor="middle" dominant-baseline="central" font-family="Lilita One,sans-serif" font-size="${g[0].length>10?8.5:10}" fill="${g[2]}">${g[0]}</text>`).join('')+Array.from({length:16},(_,i)=>`<circle transform="translate(${pt(104.5,i*22.5)})" r="2.6" fill="${i%2?'#ffd23f':'#fff'}"/>`).join('')+'<circle r="16" fill="#fff" stroke="#17171a" stroke-width="3"/><circle r="6" fill="#d90429"/>';
+
+/* views */
+function show(v){
+  ['gameV','wheelV','formV','reveal'].forEach(x=>{$(x).hidden=x!==v});
+  $('wrap').hidden=v==='reveal';
+  document.body.classList.toggle('lure',v!=='reveal');
+  window.scrollTo(0,0);
+  if(v==='gameV')fit();
+}
+function hud(){
+  $('score').textContent=S.score;
+  $('bar').style.width=Math.min(100,S.score/GOAL*100)+'%';
+  $('lives').innerHTML=[0,1,2].map(i=>SVG.heart.replace('<svg','<svg class="'+(i<S.lives?'':'off')+'"')).join('');
+}
+
+/* countdowns: they quietly restart when they hit zero */
+function Timer(sel,ext){
+  let s=0,h=null;
+  const paint=()=>{const t=String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');document.querySelectorAll(sel).forEach(e=>{e.textContent=t})};
+  return{start(n){s=n;clearInterval(h);paint();h=setInterval(()=>{s--;if(s<0){s=59;document.querySelectorAll(ext).forEach(e=>{e.hidden=false})}paint()},1000)},stop(){clearInterval(h)}};
+}
+const offer=Timer('.t1','.x1'),formT=Timer('.t2','.x2');
+
+/* canvas game */
+const cv=$('cv'),cx=cv.getContext('2d');
+function fit(){
+  const r=cv.getBoundingClientRect();if(!r.width)return;
+  const d=Math.min(2,window.devicePixelRatio||1);W=r.width;H=r.height;
+  cv.width=Math.round(W*d);cv.height=Math.round(H*d);cx.setTransform(d,0,0,d,0,0);
+  if(!S.run&&!$('startO').hidden)pose();
+}
+const ro=new ResizeObserver(fit);ro.observe(cv);
+const sc=()=>Math.min(1.2,Math.max(.8,W/420));
+function pose(){
+  const k=sc();
+  S.items=[['star',.2,.34,.4],['gift',.52,.2,0],['coin',.76,.44,0],['bomb',.36,.58,0],['star',.84,.66,1],['coin',.12,.6,1]].map(([t,x,y,a])=>({k:t,x:W*x,y:H*y,r:KINDS.find(q=>q[0]===t)[3]*k,a,w:0,v:0}));
+}
+const bwid=()=>Math.max(72,W*.2);
+function spawn(){
+  let u=Math.random(),K=KINDS[0];
+  for(const q of KINDS){if(u<q[1]){K=q;break}u-=q[1]}
+  const r=K[3]*sc();
+  S.items.push({k:K[0],pts:K[2],x:r+Math.random()*(W-2*r),y:-r,r,v:(H/600)*(130+S.t*4+Math.random()*70),a:Math.random()*6,w:(Math.random()-.5)*3});
+}
+function upd(dt){
+  S.t+=dt;
+  const bw=bwid(),by=H-62;
+  if(S.dir)S.bx=Math.min(1,Math.max(0,S.bx+S.dir*dt*1.1));
+  S.next-=dt;
+  if(S.next<=0){S.next=Math.max(.32,.85-S.t*.012)*(.7+Math.random()*.6);spawn()}
+  const bx=bw/2+S.bx*(W-bw);
+  for(const it of S.items){
+    it.y+=it.v*dt;it.a+=it.w*dt;
+    if(!it.done&&it.y+it.r>=by&&it.y-it.r<=by+18&&Math.abs(it.x-bx)<bw/2+it.r*.3){it.done=1;grab(it,by);if(!S.run)return}
+  }
+  S.items=S.items.filter(i=>!i.done&&i.y-i.r<H);
+}
+function grab(it,by){
+  if(it.k==='bomb'){S.lives--;S.shake=.35;S.pops.push({x:it.x,y:by-10,s:'Ouch!',c:'#17171a',t:0});hud();if(S.lives<=0)lose();return}
+  S.score+=it.pts;S.pops.push({x:it.x,y:by-10,s:'+'+it.pts,c:'#d90429',t:0});hud();
+  if(S.score>=GOAL)win();
+}
+function burst(x,y,n){
+  if(reduce)return;
+  const cols=['#d90429','#ffd23f','#ffffff','#3fb6ea','#ff4d6d'];
+  for(let i=0;i<n;i++){const a=Math.random()*Math.PI*2,sp=150+Math.random()*320;S.conf.push({x,y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp-200,a:0,w:(Math.random()-.5)*12,c:cols[i%5]})}
+}
+function win(){
+  S.run=false;S.dir=0;S.items=[];burst(W/2,H*.45,100);
+  setTimeout(()=>wait(MSG.win,()=>{$('note').hidden=false;offer.start(179);$('goWheel').focus()}),900);
+}
+function lose(){
+  S.run=false;S.dir=0;
+  $('overT').textContent=`So close! Just ${GOAL-S.score} more points to unlock the Lucky Wheel.`;
+  $('overO').hidden=false;$('retry').focus();
+}
+function start(){
+  Object.assign(S,{score:0,lives:3,items:[],pops:[],conf:[],bx:.5,dir:0,t:0,next:.3,run:true,shake:0});
+  hud();['startO','overO','note'].forEach(x=>{$(x).hidden=true});
+}
+const circ=(x,y,r)=>{cx.beginPath();cx.arc(x,y,r,0,Math.PI*2);cx.fill()};
+const oval=(x,y,a,b,t)=>{cx.beginPath();cx.ellipse(x,y,a,b,t,0,Math.PI*2);cx.fill()};
+const rr=(x,y,w,h,r)=>{cx.beginPath();if(cx.roundRect)cx.roundRect(x,y,w,h,r);else cx.rect(x,y,w,h)};
+function cloud(x,y,s){
+  cx.fillStyle='#e3f5fd';circ(x+4*s,y+6*s,18*s);circ(x+50*s,y+6*s,18*s);
+  cx.fillStyle='#ffffff';circ(x,y,18*s);circ(x+24*s,y-10*s,24*s);circ(x+48*s,y,18*s);cx.fillRect(x,y-4*s,48*s,18*s);
+}
+function sprite(it){
+  const c=cx,r=it.r;c.save();c.translate(it.x,it.y);
+  if(it.k==='star'){
+    c.rotate(it.a);c.beginPath();
+    for(let i=0;i<10;i++){const q=i%2?r*.45:r,an=i*Math.PI/5-Math.PI/2;c.lineTo(Math.cos(an)*q,Math.sin(an)*q)}
+    c.closePath();c.fillStyle='#ffd23f';c.fill();c.lineWidth=2.5;c.strokeStyle='#c98b00';c.stroke();
+    c.fillStyle='#fff8d6';circ(-r*.18,-r*.22,r*.16);
+  }else if(it.k==='coin'){
+    c.scale(Math.max(.3,Math.abs(Math.cos(it.a))),1);
+    c.fillStyle='#f7b801';circ(0,0,r);c.lineWidth=2.5;c.strokeStyle='#a86f00';c.stroke();
+    c.fillStyle='#ffd23f';circ(0,0,r*.7);
+    c.fillStyle='#a86f00';c.font=`${Math.round(r*1.15)}px "Lilita One",sans-serif`;c.textAlign='center';c.textBaseline='middle';c.fillText('$',0,1);
+  }else if(it.k==='gift'){
+    c.rotate(Math.sin(it.a)*.25);const s=r*1.6;
+    c.fillStyle='#ff4d6d';c.fillRect(-s/2,-s/2+5,s,s-5);
+    c.fillStyle='#d90429';c.fillRect(s*.12,-s/2+5,s*.38,s-5);
+    c.fillStyle='#ff7a93';c.fillRect(-s/2-2,-s/2,s+4,8);
+    c.fillStyle='#ffd23f';c.fillRect(-3,-s/2,6,s);oval(-6,-s/2-3,6,4,-.5);oval(6,-s/2-3,6,4,.5);
+  }else{
+    const f=.6+Math.sin(S.t*20+it.x)*.4;
+    c.fillStyle='#202024';circ(0,2,r);c.fillRect(-4,-r-3,8,7);
+    c.fillStyle='#55555f';circ(-r*.32,-r*.2+2,r*.28);
+    c.strokeStyle='#8a6d3b';c.lineWidth=3;c.beginPath();c.moveTo(0,-r-3);c.quadraticCurveTo(6,-r-13,12,-r-10);c.stroke();
+    c.fillStyle='#ff9f1c';circ(12,-r-10,4+f*3);c.fillStyle='#ffd23f';circ(12,-r-10,2+f*1.5);
+  }
+  c.restore();
+}
+function basket(x,y,w){
+  const c=cx,h=36;c.save();c.translate(x,y);
+  c.fillStyle='rgba(0,0,0,.18)';oval(0,h+1,w*.5,5,0);
+  c.beginPath();c.moveTo(-w/2,0);c.lineTo(w/2,0);c.lineTo(w/2-10,h);c.lineTo(-w/2+10,h);c.closePath();
+  c.fillStyle='#c47a2c';c.fill();c.save();c.clip();
+  c.strokeStyle='#8f5418';c.lineWidth=2;
+  for(let i=-w;i<w;i+=12){c.beginPath();c.moveTo(i,0);c.lineTo(i+14,h);c.stroke()}
+  c.fillStyle='rgba(0,0,0,.16)';c.fillRect(w*.18,0,w,h);c.restore();
+  c.fillStyle='#e7a55a';rr(-w/2-4,-6,w+8,9,4);c.fill();c.strokeStyle='#8f5418';c.lineWidth=2;c.stroke();
+  c.restore();
+}
+function draw(dt){
+  const c=cx;c.save();
+  if(S.shake>0){S.shake-=dt;c.translate((Math.random()-.5)*8,(Math.random()-.5)*8)}
+  const g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,'#3fb6ea');g.addColorStop(1,'#c8eefc');
+  c.fillStyle=g;c.fillRect(-10,-10,W+20,H+20);
+  c.fillStyle='#fff3b0';circ(W*.82,H*.2,Math.min(W,H)*.09);
+  S.cl+=dt*(reduce?0:8);
+  const cs=Math.min(1.3,W/380);
+  for(const [fx,fy,s] of [[.08,.24,1],[.55,.13,.8],[.8,.36,1.1],[.3,.44,.7]])cloud(((fx*W+S.cl*s)%(W+160))-80,fy*H,s*cs);
+  const n=Math.max(8,Math.round(W/44)),sw=W/n;
+  for(let i=0;i<n;i++){c.fillStyle=i%2?'#ffffff':'#d90429';c.fillRect(i*sw,0,sw+1,16);circ(i*sw+sw/2,16,sw/2)}
+  c.fillStyle='#3a9d4a';c.fillRect(0,H-26,W,26);c.fillStyle='#57c26a';c.fillRect(0,H-26,W,6);
+  for(const it of S.items)sprite(it);
+  const bw=bwid();basket(bw/2+S.bx*(W-bw),H-62,bw);
+  c.textAlign='center';c.textBaseline='alphabetic';c.font='24px "Lilita One",sans-serif';
+  for(const p of S.pops){p.t+=dt;c.globalAlpha=Math.max(0,1-p.t/.9);c.fillStyle=p.c;c.fillText(p.s,p.x,p.y-p.t*50)}
+  c.globalAlpha=1;S.pops=S.pops.filter(p=>p.t<.9);
+  for(const q of S.conf){q.vy+=300*dt;q.x+=q.vx*dt;q.y+=q.vy*dt;q.a+=q.w*dt;c.save();c.translate(q.x,q.y);c.rotate(q.a);c.fillStyle=q.c;c.fillRect(-4,-2,8,4);c.restore()}
+  S.conf=S.conf.filter(q=>q.y<H+20);
+  c.restore();
+}
+let last=performance.now();
+function loop(now){
+  const dt=Math.min(.05,(now-last)/1000);last=now;
+  if(!$('gameV').hidden){if(S.run)upd(dt);draw(dt)}
+  requestAnimationFrame(loop);
+}
+
+/* input */
+const keys={ArrowLeft:-1,a:-1,A:-1,ArrowRight:1,d:1,D:1};
+addEventListener('keydown',e=>{if(S.run&&keys[e.key]){S.dir=keys[e.key];e.preventDefault()}});
+addEventListener('keyup',e=>{if(keys[e.key]&&S.dir===keys[e.key])S.dir=0});
+let drag=false;
+const aim=e=>{const r=cv.getBoundingClientRect(),bw=bwid();S.bx=Math.min(1,Math.max(0,(e.clientX-r.left-bw/2)/(W-bw)))};
+cv.addEventListener('pointerdown',e=>{drag=true;if(S.run)aim(e)});
+addEventListener('pointerup',()=>{drag=false});
+cv.addEventListener('pointermove',e=>{if(S.run&&(drag||e.pointerType==='mouse'))aim(e)});
+for(const [id,d] of [['L',-1],['R',1]]){
+  const b=$(id);
+  b.addEventListener('pointerdown',e=>{e.preventDefault();S.dir=d});
+  ['pointerup','pointerleave','pointercancel'].forEach(t=>b.addEventListener(t,()=>{S.dir=0}));
+}
+$('play').addEventListener('click',start);
+$('retry').addEventListener('click',start);
+$('goWheel').addEventListener('click',()=>wait(MSG.wheel,()=>{show('wheelV');$('spin').focus()}));
+
+/* rigged wheel: spin 1 lands on "Try again" right beside the MacBook, spin 2 lands on iPhone 17 */
+const wmsg=h=>{$('wmsg').innerHTML=h};
+$('spin').addEventListener('click',()=>{
+  if(R.spinning)return;
+  if(R.spins>=2){toForm();return}
+  R.spinning=true;$('spin').disabled=true;
+  const seg=R.spins===0?3:4,off=R.spins===0?17:(Math.random()*14-7);
+  const want=((-(seg*45+22.5)+off)%360+360)%360,cur=((rot%360)+360)%360;
+  let delta=want-cur;if(delta<0)delta+=360;
+  rot+=360*5+delta;wh.style.transform=`rotate(${rot}deg)`;
+  setTimeout(()=>{
+    R.spinning=false;R.spins++;$('spin').disabled=false;
+    if(R.spins===1){wmsg('So close! The MacBook Air M5 was right there. Lucky you: <b>1 free spin left</b>.');$('spin').textContent='SPIN AGAIN!'}
+    else{wmsg('<b>YOU WON an iPhone 17!</b> Claim it before the timer runs out.');$('spin').textContent='CLAIM MY iPHONE'}
+    $('spin').focus();
+  },reduce?60:4350);
+});
+function toForm(){wait(MSG.form,()=>{show('formV');formT.start(299);R.formStart=Date.now();R.fails=0;R.target=Math.random()<.5?2:3;R.lastBad='';$('f_fullName').focus()})}
+
+/* claim form: values are never stored or sent; only which boxes had text */
+function finish(walked){
+  const filled=walked?[]:FIELDS.filter(([k])=>$('f_'+k).value.trim()!=='').map(f=>f[0]);
+  const secs=Math.round((Date.now()-R.formStart)/1000);
+  $('claim').reset();formT.stop();offer.stop();
+  reveal(filled,walked,secs);
+}
+function clearErr(){
+  $('eb').hidden=true;
+  document.querySelectorAll('.f.bad').forEach(f=>f.classList.remove('bad'));
+  document.querySelectorAll('.em').forEach(m=>{m.hidden=true});
+  document.querySelectorAll('#fields input').forEach(i=>i.removeAttribute('aria-invalid'));
+}
+/* the first 2-3 submissions are always rejected with a made-up error on a random filled field */
+function attempt(){
+  if(R.fails>=R.target){finish(false);return}
+  R.fails++;clearErr();
+  const filled=FIELDS.map(f=>f[0]).filter(k=>$('f_'+k).value.trim()!=='');
+  let pool=filled.filter(k=>k!==R.lastBad);if(!pool.length)pool=filled;
+  const eb=$('eb');eb.hidden=false;
+  if(!pool.length){eb.textContent='We could not verify your entry. Please fill in your details and try again.';eb.scrollIntoView({block:'center'});return}
+  const k=pool[Math.floor(Math.random()*pool.length)];R.lastBad=k;
+  const i=$('f_'+k),m=$('e_'+k);
+  i.setAttribute('aria-invalid','true');i.closest('.f').classList.add('bad');m.textContent=ERR[k];m.hidden=false;
+  eb.textContent='We could not verify your details. Please check the highlighted field and try again.';
+  i.scrollIntoView({block:'center',behavior:reduce?'auto':'smooth'});i.focus({preventScroll:true});
+}
+$('claim').addEventListener('submit',e=>{e.preventDefault();wait(MSG.verify,attempt)});
+$('fields').addEventListener('input',e=>{const f=e.target.closest('.f');if(f&&f.classList.contains('bad')){f.classList.remove('bad');$('e_'+e.target.id.slice(2)).hidden=true;e.target.removeAttribute('aria-invalid')}});
+$('leave').addEventListener('click',()=>finish(true));
+
+/* debrief */
+function renderFlags(){
+  $('flags').innerHTML=FLAGS.map(([h,p],i)=>{const on=seen.has(i);return `<div class="fl${on?' on':''}"><h3>${h}</h3><p>${p}</p><button type="button" data-i="${i}" aria-pressed="${on}">${on?'Noticed it':'Mark as noticed'}</button></div>`}).join('');
+  $('cnt').textContent=`You noticed ${seen.size} of ${FLAGS.length}`;
+}
+$('flags').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  const i=+b.dataset.i;if(seen.has(i))seen.delete(i);else seen.add(i);
+  renderFlags();const nb=document.querySelector(`#flags [data-i="${i}"]`);if(nb)nb.focus();
+});
+function reveal(filled,walked,secs){
+  const n=filled.length;
+  $('rvTitle').textContent=walked?'Well done. You walked away.':'Stop. This was a scam.';
+  $('rvNum').textContent=n+'/9';
+  const fx=R.fails&&!walked?` The form also rejected you ${R.fails} time${R.fails>1?'s':''} with made-up errors, so you would re-check and re-type everything.`:'';
+  $('rvLead').textContent=walked?'You left without typing anything. That is exactly the right move. The game, the wheel and the prize were a trap, built for this lesson.'
+    :n?`You handed over ${n} of 9 personal details${secs>0?` in ${secs} seconds`:''}. The game, the wheel and the prize were fake. Your details were the real goal.${fx}`
+    :'You pressed claim without typing anything. Good instinct to hold back. The game, the wheel and the prize were fake. Your details were the real goal.'+fx;
+  $('tiles').innerHTML=FIELDS.map(([k,l,i])=>{const s=filled.includes(k);return `<div class="tile ${s?'sent':'kept'}"><div class="tr">${ic(i)}<span class="stamp">${s?'SENT':'KEPT'}</span></div>${l}</div>`}).join('');
+  $('risk').innerHTML=RISKS.map(([ks,h,p])=>`<div class="rk"><div><b>${h}</b>${ks.some(k=>filled.includes(k))?'<span class="tag">You shared this</span>':''}</div><p>${p}</p></div>`).join('');
+  seen.clear();renderFlags();show('reveal');
+}
+$('again').addEventListener('click',()=>{
+  R.spins=0;R.spinning=false;R.fails=0;clearErr();$('spin').textContent='SPIN!';wmsg('You have <b>2 free spins</b>. Good luck!');
+  document.querySelectorAll('.ext').forEach(e=>{e.hidden=true});
+  Object.assign(S,{score:0,lives:3,run:false,conf:[],pops:[]});hud();
+  ['overO','note'].forEach(x=>{$(x).hidden=true});$('startO').hidden=false;
+  show('gameV');pose();
+});
+
+/* fake winners ticker */
+setInterval(()=>{if(!document.body.classList.contains('lure'))return;wi=(wi+1)%WIN.length;$('tickT').innerHTML=WIN[wi]},3000);
+
+hud();fit();pose();requestAnimationFrame(loop);
+}
+</script>
+</body>
+</html>
